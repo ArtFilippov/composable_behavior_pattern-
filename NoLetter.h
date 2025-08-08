@@ -7,7 +7,8 @@ class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
     std::shared_ptr<TitleImpl> t;
 
   public:
-    NoLetterImpl(char letter, std::shared_ptr<Page> p) : letter(letter), c(p->contentImpl), t(p->titleImpl) {}
+    NoLetterImpl(char letter, const std::shared_ptr<TitleImpl> &t, const std::shared_ptr<ContentImpl> &c)
+        : letter(letter), c(c), t(t) {}
 
     std::string title() override {
         std::cout << "NoLetterTitleImpl->";
@@ -39,9 +40,10 @@ class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
 class NoLetter : public Page {
 
   public:
-    NoLetter(char letter, std::shared_ptr<Page> p) {
-        auto impl = std::make_shared<NoLetterImpl>(letter, p);
-        Page::contentImpl = impl;
-        Page::titleImpl = impl;
-    }
+    NoLetter(char letter, const Page &p)
+        : Page(p, [&](std::shared_ptr<TitleImpl> &tit, std::shared_ptr<ContentImpl> &cont) {
+              auto noLetter = std::make_shared<NoLetterImpl>(letter, tit, cont);
+              tit = noLetter;
+              cont = noLetter;
+          }) {}
 };

@@ -30,8 +30,9 @@ class JustTitleImpl : public Page::TitleImpl {
 class JustPage : public Page {
 
   public:
-    JustPage(std::string title, std::string content) {
-        Page::titleImpl = std::make_shared<JustTitleImpl>(title);
-        Page::contentImpl = std::make_shared<JustContentImpl>(content);
-    }
+    JustPage(std::string title, std::string content)
+        : Page([&](std::shared_ptr<TitleImpl> &tit, std::shared_ptr<ContentImpl> &cont) {
+              tit = std::make_shared<JustTitleImpl>(title);
+              cont = std::make_shared<JustContentImpl>(content);
+          }) {}
 };

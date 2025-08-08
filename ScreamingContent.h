@@ -6,7 +6,7 @@ class ScreamingContentImpl : public Page::ContentImpl {
     std::shared_ptr<ContentImpl> p;
 
   public:
-    ScreamingContentImpl(std::shared_ptr<ContentImpl> p) : p(p) {}
+    ScreamingContentImpl(const std::shared_ptr<ContentImpl> &p) : p(p) {}
 
     std::string content() override {
         std::cout << "ScreamingContentImpl->";
@@ -25,8 +25,8 @@ class ScreamingContentImpl : public Page::ContentImpl {
 class ScreamingContent : public Page {
 
   public:
-    ScreamingContent(std::shared_ptr<Page> p) {
-        Page::contentImpl = std::make_shared<ScreamingContentImpl>(p->contentImpl);
-        Page::titleImpl = p->titleImpl;
-    }
+    ScreamingContent(const Page &p)
+        : Page(p, [&](std::shared_ptr<TitleImpl> &, std::shared_ptr<ContentImpl> &cont) {
+              cont = std::make_shared<ScreamingContentImpl>(cont);
+          }) {}
 };

@@ -6,7 +6,7 @@ class FriendlyContentImpl : public Page::ContentImpl {
     std::shared_ptr<ContentImpl> p;
 
   public:
-    FriendlyContentImpl(std::shared_ptr<ContentImpl> p) : p(p) {}
+    FriendlyContentImpl(const std::shared_ptr<ContentImpl> &p) : p(p) {}
 
     std::string content() override {
         std::cout << "FriendlyContentImpl->";
@@ -28,8 +28,8 @@ class FriendlyContentImpl : public Page::ContentImpl {
 class FriendlyContent : public Page {
 
   public:
-    FriendlyContent(std::shared_ptr<Page> p) {
-        Page::contentImpl = std::make_shared<FriendlyContentImpl>(p->contentImpl);
-        Page::titleImpl = p->titleImpl;
-    }
+    FriendlyContent(const Page &p)
+        : Page(p, [&](std::shared_ptr<TitleImpl> &, std::shared_ptr<ContentImpl> &cont) {
+              cont = std::make_shared<FriendlyContentImpl>(cont);
+          }) {}
 };

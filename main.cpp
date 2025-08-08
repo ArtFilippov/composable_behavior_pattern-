@@ -11,12 +11,12 @@
 int main() {
     // clang-format off
     auto page = snew<ScreamingContent>(
-        snew<ScreamingTitle>(
-            snew<FriendlyTitle>(
-                snew<FriendlyContent>(
-                    snew<NoLetter>(
+        ScreamingTitle(
+            FriendlyTitle(
+                FriendlyContent(
+                    NoLetter(
                         'l',
-                        snew<JustPage>(
+                        JustPage(
                             "Hello",
                             "World"
                         )
