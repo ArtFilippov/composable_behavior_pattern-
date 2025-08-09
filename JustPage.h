@@ -8,22 +8,27 @@ class JustContentImpl : public Page::ContentImpl {
   public:
     JustContentImpl(std::string c) : c(c) {}
 
-    std::string content() override {
+    std::string content() const override {
         std::cout << "JustContentImpl";
         return c;
     }
 };
 
-class JustTitleImpl : public Page::TitleImpl {
+class JustTitleImpl : public Page::TitleImpl, public Page::RenameImpl {
 
-    std::string t;
+    mutable std::string t;
 
   public:
     JustTitleImpl(std::string t) : t(t) {}
 
-    std::string title() override {
+    std::string title() const override {
         std::cout << "JustTitleImpl";
         return t;
+    }
+
+    void rename(const std::string &name) const override {
+        std::cout << "JustTitleImpl";
+        t = name;
     }
 };
 
@@ -31,8 +36,10 @@ class JustPage : public Page {
 
   public:
     JustPage(std::string title, std::string content)
-        : Page([&](std::shared_ptr<TitleImpl> &tit, std::shared_ptr<ContentImpl> &cont) {
-              tit = std::make_shared<JustTitleImpl>(title);
-              cont = std::make_shared<JustContentImpl>(content);
+        : Page([&](Impl &impl) {
+              auto justTitleImpl = new JustTitleImpl(title);
+              impl.title = justTitleImpl;
+              impl.rename = new RenameImpl(justTitleImpl);
+              impl.content = new JustContentImpl(content);
           }) {}
 };

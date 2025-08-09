@@ -2,13 +2,15 @@
 #include "Page.h"
 
 class FriendlyTitleImpl : public Page::TitleImpl {
-
-    std::shared_ptr<TitleImpl> p;
-
   public:
-    FriendlyTitleImpl(const std::shared_ptr<TitleImpl> &p) : p(p) {}
+    FriendlyTitleImpl(const TitleImpl *p) : TitleImpl(p) {}
 
-    std::string title() override {
+    ~FriendlyTitleImpl() {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        delete TitleImpl::p;
+    }
+
+    std::string title() const override {
         std::cout << "FriendlyTitleImpl->";
         std::string original = p->title();
         std::string res = "";
@@ -28,8 +30,5 @@ class FriendlyTitleImpl : public Page::TitleImpl {
 class FriendlyTitle : public Page {
 
   public:
-    FriendlyTitle(const Page &p)
-        : Page(p, [&](std::shared_ptr<TitleImpl> &tit, std::shared_ptr<ContentImpl> &) {
-              tit = std::make_shared<FriendlyTitleImpl>(tit);
-          }) {}
+    FriendlyTitle(Page &&p) : Page(std::move(p), [&](Impl &impl) { impl.title = new FriendlyTitleImpl(impl.title); }) {}
 };

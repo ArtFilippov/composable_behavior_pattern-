@@ -2,15 +2,17 @@
 #include "Page.h"
 
 class FriendlyContentImpl : public Page::ContentImpl {
-
-    std::shared_ptr<ContentImpl> p;
-
   public:
-    FriendlyContentImpl(const std::shared_ptr<ContentImpl> &p) : p(p) {}
+    FriendlyContentImpl(const ContentImpl *p) : ContentImpl(p) {}
 
-    std::string content() override {
+    ~FriendlyContentImpl() {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        delete ContentImpl::p;
+    }
+
+    std::string content() const override {
         std::cout << "FriendlyContentImpl->";
-        std::string original = p->content();
+        std::string original = ContentImpl::p->content();
         std::string res = "";
 
         for (auto c : original) {
@@ -28,8 +30,6 @@ class FriendlyContentImpl : public Page::ContentImpl {
 class FriendlyContent : public Page {
 
   public:
-    FriendlyContent(const Page &p)
-        : Page(p, [&](std::shared_ptr<TitleImpl> &, std::shared_ptr<ContentImpl> &cont) {
-              cont = std::make_shared<FriendlyContentImpl>(cont);
-          }) {}
+    FriendlyContent(Page &&p)
+        : Page(std::move(p), [&](Impl &impl) { impl.content = new FriendlyContentImpl(impl.content); }) {}
 };

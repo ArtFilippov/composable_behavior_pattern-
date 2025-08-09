@@ -3,16 +3,20 @@
 
 class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
     char letter;
-    std::shared_ptr<ContentImpl> c;
-    std::shared_ptr<TitleImpl> t;
 
   public:
-    NoLetterImpl(char letter, const std::shared_ptr<TitleImpl> &t, const std::shared_ptr<ContentImpl> &c)
-        : letter(letter), c(c), t(t) {}
+    NoLetterImpl(char letter, const TitleImpl *t, const ContentImpl *c)
+        : letter(letter), ContentImpl(c), TitleImpl(t) {}
 
-    std::string title() override {
+    ~NoLetterImpl() {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        delete ContentImpl::p;
+        delete TitleImpl::p;
+    }
+
+    std::string title() const override {
         std::cout << "NoLetterTitleImpl->";
-        std::string str = t->title();
+        std::string str = TitleImpl::p->title();
 
         for (auto &c : str) {
             if (c == letter) {
@@ -23,9 +27,9 @@ class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
         return str;
     };
 
-    std::string content() override {
+    std::string content() const override {
         std::cout << "NoLetterContentImpl->";
-        std::string str = c->content();
+        std::string str = ContentImpl::p->content();
 
         for (auto &c : str) {
             if (c == letter) {
@@ -40,10 +44,10 @@ class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
 class NoLetter : public Page {
 
   public:
-    NoLetter(char letter, const Page &p)
-        : Page(p, [&](std::shared_ptr<TitleImpl> &tit, std::shared_ptr<ContentImpl> &cont) {
-              auto noLetter = std::make_shared<NoLetterImpl>(letter, tit, cont);
-              tit = noLetter;
-              cont = noLetter;
+    NoLetter(char letter, Page &&p)
+        : Page(std::move(p), [&](Impl &impl) {
+              auto noLetter = new NoLetterImpl(letter, impl.title, impl.content);
+              impl.title = noLetter;
+              impl.content = new ContentImpl(noLetter);
           }) {}
 };

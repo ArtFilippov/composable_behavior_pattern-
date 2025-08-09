@@ -3,14 +3,17 @@
 
 class ScreamingTitleImpl : public Page::TitleImpl {
 
-    std::shared_ptr<TitleImpl> p;
-
   public:
-    ScreamingTitleImpl(const std::shared_ptr<TitleImpl> &p) : p(p) {}
+    ScreamingTitleImpl(const TitleImpl *p) : TitleImpl(p) {}
 
-    std::string title() override {
+    ~ScreamingTitleImpl() {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        delete TitleImpl::p;
+    }
+
+    std::string title() const override {
         std::cout << "ScreamingTitleImpl->";
-        std::string str = p->title();
+        std::string str = TitleImpl::p->title();
 
         for (auto &c : str) {
             if (c >= 'a' && c <= 'z') {
@@ -25,8 +28,6 @@ class ScreamingTitleImpl : public Page::TitleImpl {
 class ScreamingTitle : public Page {
 
   public:
-    ScreamingTitle(const Page &p)
-        : Page(p, [&](std::shared_ptr<TitleImpl> &tit, std::shared_ptr<ContentImpl> &) {
-              tit = std::make_shared<ScreamingTitleImpl>(tit);
-          }) {}
+    ScreamingTitle(Page &&p)
+        : Page(std::move(p), [&](Impl &impl) { impl.title = new ScreamingTitleImpl(impl.title); }) {}
 };

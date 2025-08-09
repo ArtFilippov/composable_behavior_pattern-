@@ -10,7 +10,7 @@
 
 int main() {
     // clang-format off
-    auto page = snew<ScreamingContent>(
+    auto page = ScreamingContent(
         ScreamingTitle(
             FriendlyTitle(
                 FriendlyContent(
@@ -27,8 +27,11 @@ int main() {
     );
     // clang-format on
 
-    auto title = page->title();
+    auto title = page.title();
     std::cout << " | title = " << title << std::endl;
-    auto content = page->content();
+    auto content = page.content();
     std::cout << " | content = " << content << std::endl;
+    page.rename("Helooooooooooo");
+    auto title2 = page.title();
+    std::cout << " | title = " << title2 << std::endl;
 }

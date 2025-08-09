@@ -7,44 +7,80 @@
 
 class Page {
   public:
-    class ContentImpl {
-      public:
+    struct ContentImpl {
+        const ContentImpl *const p;
+        ContentImpl(const ContentImpl *p = nullptr) : p(p) {}
         virtual ~ContentImpl() = default;
-
-        virtual std::string content() = 0;
+        virtual std::string content() const { return p->content(); }
     };
 
-    class TitleImpl {
-      public:
+    struct TitleImpl {
+        const TitleImpl *const p;
+        TitleImpl(const TitleImpl *p = nullptr) : p(p) {}
         virtual ~TitleImpl() = default;
+        virtual std::string title() const { return p->title(); }
+    };
+    struct RenameImpl {
+        const RenameImpl *const p;
+        RenameImpl(const RenameImpl *p = nullptr) : p(p) {}
+        virtual ~RenameImpl() = default;
+        virtual void rename(const std::string &name) const { return p->rename(name); }
+    };
 
-        virtual std::string title() = 0;
+    struct Impl {
+        const ContentImpl *content{nullptr};
+        const TitleImpl *title{nullptr};
+        const RenameImpl *rename{nullptr};
+        Impl() {}
+        Impl(Impl &&other) : content(other.content), title(other.title), rename(other.rename) {
+            other.content = nullptr;
+            other.title = nullptr;
+            other.rename = nullptr;
+        }
     };
 
   private:
-    std::shared_ptr<ContentImpl> contentImpl;
-    std::shared_ptr<TitleImpl> titleImpl;
+    mutable Impl impl;
 
   protected:
-    Page(const Page &other, std::function<void(std::shared_ptr<TitleImpl> &, std::shared_ptr<ContentImpl> &)> init)
-        : Page(other) {
-        init(titleImpl, contentImpl);
-    }
+    Page(Page &&other, std::function<void(Impl &)> init) : Page(std::move(other)) { init(impl); }
 
-    Page(std::function<void(std::shared_ptr<TitleImpl> &, std::shared_ptr<ContentImpl> &)> init) {
-        init(titleImpl, contentImpl);
-    }
+    Page(std::function<void(Impl &)> init) { init(impl); }
 
   public:
-    virtual ~Page() = default;
+    virtual ~Page() {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        if (impl.content) {
+            delete impl.content;
+        }
 
-    std::string content() {
-        std::cout << "Page::content->";
-        return contentImpl->content();
+        if (impl.title) {
+            delete impl.title;
+        }
+
+        if (impl.rename) {
+            delete impl.rename;
+        }
     }
 
-    std::string title() {
+    Page() = delete;
+
+    Page(const Page &) = delete;
+
+    Page(Page &&other) : impl(std::move(other.impl)) {}
+
+    std::string content() const {
+        std::cout << "Page::content->";
+        return impl.content->content();
+    }
+
+    std::string title() const {
         std::cout << "Page::title->";
-        return titleImpl->title();
+        return impl.title->title();
+    }
+
+    void rename(const std::string &name) const {
+        std::cout << "Page::title->";
+        impl.rename->rename(name);
     }
 };

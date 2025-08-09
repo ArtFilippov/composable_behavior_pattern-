@@ -3,14 +3,17 @@
 
 class ScreamingContentImpl : public Page::ContentImpl {
 
-    std::shared_ptr<ContentImpl> p;
-
   public:
-    ScreamingContentImpl(const std::shared_ptr<ContentImpl> &p) : p(p) {}
+    ScreamingContentImpl(const ContentImpl *p) : ContentImpl(p) {}
 
-    std::string content() override {
+    ~ScreamingContentImpl() {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        delete ContentImpl::p;
+    }
+
+    std::string content() const override {
         std::cout << "ScreamingContentImpl->";
-        std::string str = p->content();
+        std::string str = ContentImpl::p->content();
 
         for (auto &c : str) {
             if (c >= 'a' && c <= 'z') {
@@ -25,8 +28,6 @@ class ScreamingContentImpl : public Page::ContentImpl {
 class ScreamingContent : public Page {
 
   public:
-    ScreamingContent(const Page &p)
-        : Page(p, [&](std::shared_ptr<TitleImpl> &, std::shared_ptr<ContentImpl> &cont) {
-              cont = std::make_shared<ScreamingContentImpl>(cont);
-          }) {}
+    ScreamingContent(Page &&p)
+        : Page(std::move(p), [&](Impl &impl) { impl.content = new ScreamingContentImpl(impl.content); }) {}
 };
