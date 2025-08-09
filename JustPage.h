@@ -27,7 +27,7 @@ class JustTitleImpl : public Page::TitleImpl, public Page::RenameImpl {
     }
 
     void rename(const std::string &name) const override {
-        std::cout << "JustTitleImpl";
+        std::cout << "JustTitleImpl" << std::endl;
         t = name;
     }
 };

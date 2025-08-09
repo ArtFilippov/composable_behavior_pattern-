@@ -80,7 +80,7 @@ class Page {
     }
 
     void rename(const std::string &name) const {
-        std::cout << "Page::title->";
+        std::cout << "Page::rename->";
         impl.rename->rename(name);
     }
 };
