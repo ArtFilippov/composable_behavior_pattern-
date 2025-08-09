@@ -25,6 +25,12 @@ class FriendlyTitleImpl : public Page::TitleImpl {
 
         return res;
     }
+
+    void copyTitle(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << "->" << std::endl;
+        TitleImpl::p->copyTitle(i);
+        i.title = new FriendlyTitleImpl(i.title);
+    };
 };
 
 class FriendlyTitle : public Page {

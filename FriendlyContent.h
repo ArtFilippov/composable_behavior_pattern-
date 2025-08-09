@@ -25,6 +25,12 @@ class FriendlyContentImpl : public Page::ContentImpl {
 
         return res;
     }
+
+    void copyContent(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << "->" << std::endl;
+        ContentImpl::p->copyContent(i);
+        i.content = new FriendlyContentImpl(i.content);
+    };
 };
 
 class FriendlyContent : public Page {

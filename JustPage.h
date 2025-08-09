@@ -8,10 +8,17 @@ class JustContentImpl : public Page::ContentImpl {
   public:
     JustContentImpl(std::string c) : c(c) {}
 
+    ~JustContentImpl() { std::cout << __PRETTY_FUNCTION__ << std::endl; }
+
     std::string content() const override {
         std::cout << "JustContentImpl";
         return c;
     }
+
+    void copyContent(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        i.content = new JustContentImpl(c);
+    };
 };
 
 class JustTitleImpl : public Page::TitleImpl, public Page::RenameImpl {
@@ -20,6 +27,8 @@ class JustTitleImpl : public Page::TitleImpl, public Page::RenameImpl {
 
   public:
     JustTitleImpl(std::string t) : t(t) {}
+
+    ~JustTitleImpl() { std::cout << __PRETTY_FUNCTION__ << std::endl; }
 
     std::string title() const override {
         std::cout << "JustTitleImpl";
@@ -30,6 +39,13 @@ class JustTitleImpl : public Page::TitleImpl, public Page::RenameImpl {
         std::cout << "JustTitleImpl" << std::endl;
         t = name;
     }
+
+    void copyTitle(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << std::endl;
+        auto tr = new JustTitleImpl(t);
+        i.title = tr;
+        i.rename = new RenameImpl(tr);
+    };
 };
 
 class JustPage : public Page {

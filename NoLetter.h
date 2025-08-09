@@ -10,8 +10,8 @@ class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
 
     ~NoLetterImpl() {
         std::cout << __PRETTY_FUNCTION__ << std::endl;
-        delete ContentImpl::p;
         delete TitleImpl::p;
+        delete ContentImpl::p;
     }
 
     std::string title() const override {
@@ -38,6 +38,16 @@ class NoLetterImpl : public Page::TitleImpl, public Page::ContentImpl {
         }
 
         return str;
+    };
+
+    void copyTitle(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << "->" << std::endl;
+        TitleImpl::p->copyTitle(i);
+        ContentImpl::p->copyContent(i);
+
+        auto tc = new NoLetterImpl(letter, i.title, i.content);
+        i.title = tc;
+        i.content = new ContentImpl(tc);
     };
 };
 

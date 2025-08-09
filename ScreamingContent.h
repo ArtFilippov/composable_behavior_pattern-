@@ -23,6 +23,12 @@ class ScreamingContentImpl : public Page::ContentImpl {
 
         return str;
     }
+
+    void copyContent(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << "->" << std::endl;
+        ContentImpl::p->copyContent(i);
+        i.content = new ScreamingContentImpl(i.content);
+    };
 };
 
 class ScreamingContent : public Page {

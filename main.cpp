@@ -5,6 +5,7 @@
 #include "ScreamingContent.h"
 #include "NoLetter.h"
 #include "JustPage.h"
+#include "ContentRename.h"
 
 #define snew std::make_shared
 
@@ -14,11 +15,14 @@ int main() {
         ScreamingTitle(
             FriendlyTitle(
                 FriendlyContent(
-                    NoLetter(
-                        'l',
-                        JustPage(
-                            "Hello",
-                            "World"
+                    ContentRename(
+                        "World",
+                        NoLetter(
+                            'l',
+                            JustPage(
+                                "Hello",
+                                ""
+                            )
                         )
                     )
                 ) 
@@ -31,7 +35,13 @@ int main() {
     std::cout << " | title = " << title << std::endl;
     auto content = page.content();
     std::cout << " | content = " << content << std::endl;
-    page.rename("Helooooooooooo");
+
+    auto otherPage = page;
+    otherPage.rename("Helooooooooooo");
+
     auto title2 = page.title();
-    std::cout << " | title = " << title2 << std::endl;
+    std::cout << " | original title = " << title2 << std::endl;
+
+    auto title3 = otherPage.content();
+    std::cout << " | new title = " << title3 << std::endl;
 }

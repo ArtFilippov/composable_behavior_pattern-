@@ -23,6 +23,12 @@ class ScreamingTitleImpl : public Page::TitleImpl {
 
         return str;
     }
+
+    void copyTitle(Page::Impl &i) const override {
+        std::cout << __PRETTY_FUNCTION__ << "->" << std::endl;
+        TitleImpl::p->copyTitle(i);
+        i.title = new ScreamingTitleImpl(i.title);
+    };
 };
 
 class ScreamingTitle : public Page {
